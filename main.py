@@ -26,7 +26,16 @@ class BotState:
         self.wins = 0
         self.loss = 0
 
+<<<<<<< HEAD
         self.strategy = "SMC"
+=======
+        # 🔥 NEW
+        self.strategy = "SMC"
+        self.performance = {
+            "SMC": {"profit":0, "trades":0, "wins":0},
+            "EMA": {"profit":0, "trades":0, "wins":0}
+        }
+>>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
 state = BotState()
 
@@ -42,10 +51,82 @@ async def price_engine():
 
         await asyncio.sleep(1)
 
+<<<<<<< HEAD
 # ---------------- TRADE ----------------
 def open_trade(side):
     if state.active_pos:
         return {"msg":"already open"}
+=======
+# ---------------- SMC ----------------
+def smc_signal():
+    p = state.price_history
+    if len(p) < 6:
+        return None
+
+    if p[-1] > max(p[-5:-1]):
+        return "BUY"
+    if p[-1] < min(p[-5:-1]):
+        return "SELL"
+    return None
+
+# ---------------- EMA MULTI TF ----------------
+def ema_mtf_signal():
+    if len(state.price_history) < 50:
+        return None
+
+    prices = state.price_history
+
+    ema_1m = pd.Series(prices).ewm(span=9).mean().iloc[-1]
+    ema_5m = pd.Series(prices[-25:]).ewm(span=9).mean().iloc[-1]
+    ema_15m = pd.Series(prices[-50:]).ewm(span=9).mean().iloc[-1]
+
+    price = state.current_price
+
+    if price > ema_1m and price > ema_5m and price > ema_15m:
+        return "BUY"
+
+    if price < ema_1m and price < ema_5m and price < ema_15m:
+        return "SELL"
+
+    return None
+
+# ---------------- TRAILING SL ----------------
+def trailing_sl():
+    if not state.active_pos:
+        return
+
+    p = state.active_pos
+    price = state.current_price
+
+    if p['side'] == "BUY":
+        profit = price - p['entry']
+        if profit > 20:
+            new_sl = price - 10
+            if new_sl > p['sl']:
+                p['sl'] = new_sl
+
+    else:
+        profit = p['entry'] - price
+        if profit > 20:
+            new_sl = price + 10
+            if new_sl < p['sl']:
+                p['sl'] = new_sl
+
+# ---------------- PERFORMANCE ----------------
+def update_performance(pnl):
+    strat = state.strategy
+
+    state.performance[strat]["profit"] += pnl
+    state.performance[strat]["trades"] += 1
+
+    if pnl > 0:
+        state.performance[strat]["wins"] += 1
+
+# ---------------- TRADE ----------------
+def open_trade(side):
+    if state.active_pos:
+        return
+>>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
     entry = state.current_price
     sl = entry - state.settings['sl'] if side=="BUY" else entry + state.settings['sl']
@@ -60,11 +141,17 @@ def open_trade(side):
         "tp": tp
     }
 
+<<<<<<< HEAD
     return {"msg":"opened"}
 
 def close_trade():
     if not state.active_pos:
         return {"msg":"no trade"}
+=======
+def close_trade():
+    if not state.active_pos:
+        return
+>>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
     entry = state.active_pos['entry']
     exit_price = state.current_price
@@ -80,12 +167,23 @@ def close_trade():
     else:
         state.loss += 1
 
+<<<<<<< HEAD
+=======
+    # 🔥 strategy tracking
+    update_performance(pnl)
+
+>>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
     state.trade_history.append({
         "pair":"BTC/USDT",
         "type":side,
         "entry":round(entry,2),
         "exit":round(exit_price,2),
+<<<<<<< HEAD
         "pnl":round(pnl,2)
+=======
+        "pnl":round(pnl,2),
+        "strategy": state.strategy
+>>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
     })
 
     close_side = "sell" if side=="BUY" else "buy"
@@ -93,18 +191,56 @@ def close_trade():
 
     state.active_pos = None
 
+<<<<<<< HEAD
     return {"msg":"closed"}
 
 # ---------------- AUTO STRATEGY ----------------
+=======
+def check_sl_tp():
+    if not state.active_pos:
+        return
+
+    price = state.current_price
+    p = state.active_pos
+
+    if p['side']=="BUY":
+        if price >= p['tp'] or price <= p['sl']:
+            close_trade()
+    else:
+        if price <= p['tp'] or price >= p['sl']:
+            close_trade()
+
+# ---------------- STRATEGY ----------------
+>>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 async def strategy():
     while True:
         try:
             if state.auto_bot_active and not state.active_pos:
+<<<<<<< HEAD
                 if len(state.price_history) > 5:
                     if state.price_history[-1] > max(state.price_history[-5:-1]):
                         open_trade("BUY")
                     elif state.price_history[-1] < min(state.price_history[-5:-1]):
                         open_trade("SELL")
+=======
+
+                if state.strategy == "SMC":
+                    signal = smc_signal()
+
+                elif state.strategy == "EMA":
+                    signal = ema_mtf_signal()
+
+                else:
+                    signal = None
+
+                if signal:
+                    open_trade(signal)
+
+            # 🔥 trailing
+            trailing_sl()
+
+            check_sl_tp()
+>>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
         except Exception as e:
             print("Strategy Error:", e)
@@ -139,6 +275,7 @@ async def settings(data:dict):
     state.settings = data
     return {"ok":True}
 
+<<<<<<< HEAD
 # 🔥 MANUAL TRADE API
 @app.post("/api/buy")
 async def buy():
@@ -151,6 +288,13 @@ async def sell():
 @app.post("/api/close")
 async def close():
     return close_trade()
+=======
+# 🔥 NEW API FOR STRATEGY
+@app.post("/api/strategy")
+async def set_strategy(data: dict):
+    state.strategy = data.get("strategy", "SMC")
+    return {"strategy": state.strategy}
+>>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
 @app.get("/api/markets")
 async def markets():
@@ -172,4 +316,8 @@ async def premium(request: Request):
     return templates.TemplateResponse("premium.html", {"request": request})
 
 if __name__ == "__main__":
+<<<<<<< HEAD
     uvicorn.run(app, host="0.0.0.0", port=8000)
+=======
+    uvicorn.run(app, host="127.0.0.1", port=8000)
+>>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
