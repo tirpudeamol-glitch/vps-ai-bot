@@ -10,9 +10,12 @@ API_SECRET = os.getenv("DELTA_API_SECRET", "")
 
 
 def get_headers(method, path, body=""):
-    timestamp = str(int(time.time() * 1000))  # ✅ FIX (milliseconds)
+    # ✅ FIX 1: milliseconds + buffer
+    timestamp = str(int(time.time() * 1000) + 5000)
 
-    message = method + timestamp + path + body
+    # ✅ FIX 2: correct signature order
+    message = method + path + timestamp + body
+
     signature = hmac.new(
         API_SECRET.encode(),
         message.encode(),
@@ -30,13 +33,15 @@ def get_headers(method, path, body=""):
 def get_balance():
     path = "/v2/wallet/balances"
 
-    res = requests.get(
-        BASE_URL + path,
-        headers=get_headers("GET", path),
-        timeout=5
-    )
-
-    return res.json()
+    try:
+        res = requests.get(
+            BASE_URL + path,
+            headers=get_headers("GET", path),
+            timeout=5
+        )
+        return res.json()
+    except Exception as e:
+        return {"error": str(e)}
 
 
 def get_real_ticker():
