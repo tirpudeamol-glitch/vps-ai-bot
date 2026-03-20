@@ -26,16 +26,12 @@ class BotState:
         self.wins = 0
         self.loss = 0
 
-<<<<<<< HEAD
-        self.strategy = "SMC"
-=======
         # 🔥 NEW
         self.strategy = "SMC"
         self.performance = {
             "SMC": {"profit":0, "trades":0, "wins":0},
             "EMA": {"profit":0, "trades":0, "wins":0}
         }
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
 state = BotState()
 
@@ -51,12 +47,6 @@ async def price_engine():
 
         await asyncio.sleep(1)
 
-<<<<<<< HEAD
-# ---------------- TRADE ----------------
-def open_trade(side):
-    if state.active_pos:
-        return {"msg":"already open"}
-=======
 # ---------------- SMC ----------------
 def smc_signal():
     p = state.price_history
@@ -126,7 +116,6 @@ def update_performance(pnl):
 def open_trade(side):
     if state.active_pos:
         return
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
     entry = state.current_price
     sl = entry - state.settings['sl'] if side=="BUY" else entry + state.settings['sl']
@@ -141,17 +130,9 @@ def open_trade(side):
         "tp": tp
     }
 
-<<<<<<< HEAD
-    return {"msg":"opened"}
-
-def close_trade():
-    if not state.active_pos:
-        return {"msg":"no trade"}
-=======
 def close_trade():
     if not state.active_pos:
         return
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
     entry = state.active_pos['entry']
     exit_price = state.current_price
@@ -167,23 +148,16 @@ def close_trade():
     else:
         state.loss += 1
 
-<<<<<<< HEAD
-=======
     # 🔥 strategy tracking
     update_performance(pnl)
 
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
     state.trade_history.append({
         "pair":"BTC/USDT",
         "type":side,
         "entry":round(entry,2),
         "exit":round(exit_price,2),
-<<<<<<< HEAD
-        "pnl":round(pnl,2)
-=======
         "pnl":round(pnl,2),
         "strategy": state.strategy
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
     })
 
     close_side = "sell" if side=="BUY" else "buy"
@@ -191,11 +165,6 @@ def close_trade():
 
     state.active_pos = None
 
-<<<<<<< HEAD
-    return {"msg":"closed"}
-
-# ---------------- AUTO STRATEGY ----------------
-=======
 def check_sl_tp():
     if not state.active_pos:
         return
@@ -211,18 +180,10 @@ def check_sl_tp():
             close_trade()
 
 # ---------------- STRATEGY ----------------
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 async def strategy():
     while True:
         try:
             if state.auto_bot_active and not state.active_pos:
-<<<<<<< HEAD
-                if len(state.price_history) > 5:
-                    if state.price_history[-1] > max(state.price_history[-5:-1]):
-                        open_trade("BUY")
-                    elif state.price_history[-1] < min(state.price_history[-5:-1]):
-                        open_trade("SELL")
-=======
 
                 if state.strategy == "SMC":
                     signal = smc_signal()
@@ -240,7 +201,6 @@ async def strategy():
             trailing_sl()
 
             check_sl_tp()
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
         except Exception as e:
             print("Strategy Error:", e)
@@ -275,26 +235,11 @@ async def settings(data:dict):
     state.settings = data
     return {"ok":True}
 
-<<<<<<< HEAD
-# 🔥 MANUAL TRADE API
-@app.post("/api/buy")
-async def buy():
-    return open_trade("BUY")
-
-@app.post("/api/sell")
-async def sell():
-    return open_trade("SELL")
-
-@app.post("/api/close")
-async def close():
-    return close_trade()
-=======
 # 🔥 NEW API FOR STRATEGY
 @app.post("/api/strategy")
 async def set_strategy(data: dict):
     state.strategy = data.get("strategy", "SMC")
     return {"strategy": state.strategy}
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 
 @app.get("/api/markets")
 async def markets():
@@ -316,8 +261,4 @@ async def premium(request: Request):
     return templates.TemplateResponse("premium.html", {"request": request})
 
 if __name__ == "__main__":
-<<<<<<< HEAD
-    uvicorn.run(app, host="0.0.0.0", port=8000)
-=======
     uvicorn.run(app, host="127.0.0.1", port=8000)
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d

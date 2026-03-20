@@ -3,21 +3,11 @@ async function loadDashboard(){
     const res = await fetch('/api/dashboard');
     const data = await res.json();
 
-<<<<<<< HEAD
-=======
     // ===== CARDS =====
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
     setText('profit', "$" + data.profit);
     setText('trades', data.trades);
     setText('win', data.win_rate + "%");
 
-<<<<<<< HEAD
-    setText('bot_status', data.bot ? "Bot is running" : "Bot is stopped");
-
-    let table = document.getElementById("trade_history");
-    if(table){
-        let html = "";
-=======
     // ===== BOT STATUS =====
     setText('bot_status', data.bot ? "Bot is running" : "Bot is stopped");
 
@@ -26,7 +16,6 @@ async function loadDashboard(){
     if(table){
         let html = "";
 
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
         data.history.forEach(t=>{
             html += `
             <tr>
@@ -37,17 +26,11 @@ async function loadDashboard(){
                 <td>${t.pnl}</td>
             </tr>`;
         });
-<<<<<<< HEAD
-        table.innerHTML = html;
-    }
-
-=======
 
         table.innerHTML = html;
     }
 
     // ===== MARKETS =====
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
     let markets = await fetch('/api/markets').then(r=>r.json());
 
     let mhtml = "";
@@ -64,39 +47,24 @@ async function loadDashboard(){
     document.getElementById("markets").innerHTML = mhtml;
 }
 
-<<<<<<< HEAD
-=======
 // helper
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 function setText(id, value){
     let el = document.getElementById(id);
     if(el) el.innerText = value;
 }
 
-<<<<<<< HEAD
-// BOT
-async function startBot(){
-    await fetch('/api/bot/toggle',{method:'POST'});
-}
-=======
 // ===== BOT =====
 async function startBot(){
     await fetch('/api/bot/toggle',{method:'POST'});
 }
 
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
 async function stopBot(){
     await fetch('/api/bot/toggle',{method:'POST'});
 }
 
-<<<<<<< HEAD
-// SETTINGS
-async function saveSettings(){
-=======
 // ===== SETTINGS =====
 async function saveSettings(){
 
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
     let lot = document.getElementById("lot").value;
     let sl = document.getElementById("sl").value;
     let tp = document.getElementById("tp").value;
@@ -107,26 +75,6 @@ async function saveSettings(){
         body: JSON.stringify({lot, sl, tp})
     });
 
-<<<<<<< HEAD
-    alert("Saved ✅");
-}
-
-// 🔥 MANUAL TRADE
-async function buy(){
-    await fetch('/api/buy',{method:'POST'});
-}
-
-async function sell(){
-    await fetch('/api/sell',{method:'POST'});
-}
-
-async function closeTrade(){
-    await fetch('/api/close',{method:'POST'});
-}
-
-setInterval(loadDashboard, 2000);
-window.onload = loadDashboard;
-=======
     alert("Settings Saved ✅");
 }
 
@@ -171,4 +119,3 @@ window.onload = () => {
     loadDashboard();
     updateStrategyUI("SMC");
 };
->>>>>>> 2ced557a1cbec9a9200ae816b65ff0be8f54604d
