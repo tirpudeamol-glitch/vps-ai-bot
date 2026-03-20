@@ -2,15 +2,22 @@ import time, hmac, hashlib, requests, os, json
 from dotenv import load_dotenv
 
 load_dotenv()
+
 BASE_URL = "https://api.india.delta.exchange"
 
 API_KEY = os.getenv("DELTA_API_KEY", "")
 API_SECRET = os.getenv("DELTA_API_SECRET", "")
 
+
 def get_headers(method, path, body=""):
-    timestamp = str(int(time.time()))
+    timestamp = str(int(time.time() * 1000))  # ✅ FIX (milliseconds)
+
     message = method + timestamp + path + body
-    signature = hmac.new(API_SECRET.encode(), message.encode(), hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        API_SECRET.encode(),
+        message.encode(),
+        hashlib.sha256
+    ).hexdigest()
 
     return {
         "api-key": API_KEY,
@@ -18,6 +25,19 @@ def get_headers(method, path, body=""):
         "signature": signature,
         "Content-Type": "application/json"
     }
+
+
+def get_balance():
+    path = "/v2/wallet/balances"
+
+    res = requests.get(
+        BASE_URL + path,
+        headers=get_headers("GET", path),
+        timeout=5
+    )
+
+    return res.json()
+
 
 def get_real_ticker():
     try:
@@ -28,9 +48,10 @@ def get_real_ticker():
         print("Ticker Error:", e)
         return None
 
+
 def place_order(side, size, product_id=27):
     path = "/v2/orders"
-    
+
     payload = {
         "product_id": product_id,
         "size": int(size),
@@ -51,10 +72,9 @@ def place_order(side, size, product_id=27):
     except Exception as e:
         return {"error": str(e)}
 
+
 def close_all_positions(product_id=27):
-    """Emergency close"""
     try:
-        # Opposite order with large size (quick hack)
         place_order("sell", 9999, product_id)
         place_order("buy", 9999, product_id)
         return {"status": "closed"}
